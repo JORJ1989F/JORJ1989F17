@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<title>The Unrung Bell Remastered</title><link rel="icon" href="art/icon.png"><script src="../shared/remote.js" data-dir="unrung-bell" data-base="https://raw.githubusercontent.com/jorj1989f/jorj1989f03/main/games/unrung-bell/" data-paths="music/"></script>
+
+<meta name="author" content="Produced by Jack Orville Rose Jr">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<!-- Produced by Jack Orville Rose Jr -->
+<style>
+/* Jersey 15 by the Soft Type Project Authors, SIL Open Font License */
+@font-face{font-family:'Jersey 15';font-weight:400;font-display:block;src:url(fonts/jersey15.woff2) format('woff2')}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#1a1230;color:#f3e4c3;font:20px/1.2 'Jersey 15',monospace;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{display:block;width:min(100vw,calc(100vh*1.6));aspect-ratio:960/600;outline:none;touch-action:none}
+#pad{display:none;width:100%;padding:8px 16px 14px;justify-content:space-between;align-items:center;gap:8px;max-width:760px}
+.touch #pad{display:flex}
+#stick{width:128px;height:128px;border-radius:0;background:#2b2140;border:3px solid #6a578f;display:grid;place-items:center;flex:none;touch-action:none}
+#knob{width:56px;height:56px;border-radius:0;background:#dca53c;border:3px solid #1b1524}
+#mid{display:grid;gap:8px}
+#btns{position:relative;width:146px;height:150px;flex:none}
+#tools{display:none;width:100%;max-width:760px;padding:12px 16px 4px;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.touch #tools{display:grid}#tools button{min-height:52px;font-size:20px;line-height:1;padding:4px;border-color:#dca53c}
+button{font:20px 'Jersey 15',monospace;color:#f3e4c3;background:#33284c;border:2px solid #6a578f;border-radius:0;min-height:44px;min-width:56px;touch-action:none}
+#btns button{position:absolute;width:64px;height:64px;border-radius:0}
+button.on{background:#c04a2b;border-color:#ffe3a6}
+#a1{right:0;top:38px;background:#8f3a22;width:72px!important;height:72px!important}#a2{right:66px;top:86px}#a3{right:66px;top:0}
+@media(orientation:landscape){.touch #tools{display:none}.touch{flex-direction:row}.touch #game{width:min(calc(100vw - 330px),calc(100vh*1.6))}.touch #pad{display:contents}.touch #stick{order:-1;margin:0 6px;align-self:flex-end;margin-bottom:16px;width:140px;height:140px}.touch #mid{position:fixed;left:14px;top:10px}.touch #btns{align-self:flex-end;margin-bottom:12px;width:160px}}
+#view{position:fixed;display:block}#game{position:relative;z-index:1}#pad,#tools{z-index:2}body{background:#07060b}
+</style><script src="../shared/needs3d.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<!-- speed -->
+<link rel="modulepreload" href="./kit/app.js">
+<link rel="modulepreload" href="./kit/gfx.js">
+<link rel="modulepreload" href="./kit/mean.js">
+<link rel="modulepreload" href="./kit/nature.js">
+<link rel="modulepreload" href="./kit/puff.js">
+<link rel="modulepreload" href="./kit/side.js">
+<link rel="modulepreload" href="./kit/top.js">
+<link rel="modulepreload" href="./kit/toy.js">
+<link rel="modulepreload" href="./places.js">
+<link rel="modulepreload" href="./vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="./vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="./vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./view.js">
+<link rel="prefetch" href="./tex/noise.png">
+<!-- /speed -->
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<canvas id="game" width="960" height="600" tabindex="0" aria-label="The Unrung Bell, a playable adventure game"></canvas>
+<div id="tools"><button data-k="t1" id="b1"></button><button data-k="t2" id="b2"></button><button data-k="t3" id="b3"></button><button data-k="t4" id="b4"></button></div>
+<div id="pad">
+<div id="stick"><div id="knob"></div></div>
+<div id="mid"><button data-k="gear">Gear</button><button data-k="map">Map</button><button data-k="tonic">Tonic</button></div>
+<div id="btns"><button id="a1" data-k="atk">Strike</button><button id="a2" data-k="roll">Roll</button><button id="a3" data-k="act">Use</button></div>
+</div>
+<script src="game.js"></script>
+<script src="../shared/stamp.js" data-updated="2026-12-26 14:17 ET"></script>
+<script type="module" src="view.js"></script>
+</body></html>
