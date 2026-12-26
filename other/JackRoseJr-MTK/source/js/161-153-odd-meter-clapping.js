@@ -1,0 +1,21 @@
+// Produced by Jack Orville Rose Jr
+/* ================= 153 ODD-METER CLAPPING ================= */
+lazyTool('oddmeter',()=>{
+const om={timers:[],taps:[],exp:[],phase:'idle',q:null,score:0,total:0};const G=()=>$('#omMeter').value.split('+').map(Number),n8=()=>G().reduce((a,b)=>a+b,0),st=()=>60/(+$('#omBpm').value||260);
+const starts=g=>{const s=[];let p=0;g.forEach(x=>{s.push(p);p+=x;});return s;};
+function boxes(hl){const g=G();let k=0;$('#omBoxes').innerHTML=g.map(x=>`<div class="omg">${Array.from({length:x},(_,i)=>`<i class="${i===0?'acc':''}${k++===hl?' on':''}">${i+1}</i>`).join('')}</div>`).join('');}
+function stop(){om.timers.forEach(clearTimeout);om.timers=[];om.phase='idle';boxes(-1);}
+function sched(g,t0,bars,vis){const S=starts(g),N=g.reduce((a,b)=>a+b,0),s=st();for(let b=0;b<bars;b++)for(let i=0;i<N;i++){const t=t0+(b*N+i)*s,acc=S.includes(i);toneHit(t,i===0?1900:acc?1500:1100,i===0?1900:acc?1500:1100,.03,i===0?.35:acc?.25:.08,'square');if(i===0)DRUMS.kick(t);else if(acc)DRUMS.rim(t);if(vis)om.timers.push(setTimeout(()=>boxes(i),(t-A.ctx.currentTime)*1000));}return t0+bars*N*s;}
+$('#omListen').onclick=()=>{stop();A.init();const e=sched(G(),A.ctx.currentTime+.1,2,true);om.timers.push(setTimeout(()=>boxes(-1),(e-A.ctx.currentTime)*1000));};
+$('#omClap').onclick=()=>{stop();A.init();const g=G(),N=n8(),s=st(),T=A.ctx.currentTime+.15,Y=T+N*s;sched(g,T,1,true);for(let b=0;b<4;b++)for(let i=0;i<N;i++){const t=Y+(b*N+i)*s;toneHit(t,1100,1100,.02,.05,'square');}om.exp=[];for(let b=0;b<4;b++)starts(g).forEach(i=>om.exp.push(Y+(b*N+i)*s));om.taps=[];
+ $('#omMsg').textContent='One bar to listen, then clap the accents for 4 bars.';om.timers.push(setTimeout(()=>{om.phase='clap';$('#omMsg').textContent='Clap!';},(Y-.1-A.ctx.currentTime)*1000));for(let b=0;b<4;b++)for(let i=0;i<N;i++){const t=Y+(b*N+i)*s;om.timers.push(setTimeout(()=>boxes(i),(t-A.ctx.currentTime)*1000));}om.timers.push(setTimeout(evalC,(Y+4*N*s+.3-A.ctx.currentTime)*1000));};
+function tap(){A.init();toneHit(A.ctx.currentTime,700,650,.05,.25,'triangle');$('#omPad').classList.add('hit');setTimeout(()=>$('#omPad').classList.remove('hit'),80);if(om.phase==='clap')om.taps.push(A.ctx.currentTime);}
+function evalC(){om.phase='idle';boxes(-1);const tol=Math.min(.12,st()*.45),used=new Set();let hit=0;om.exp.forEach(e=>{let bi=-1,bd=1e9;om.taps.forEach((t,j)=>{if(used.has(j))return;const d=Math.abs(t-e);if(d<tol&&d<bd){bd=d;bi=j;}});if(bi>=0){used.add(bi);hit++;}});const extra=om.taps.length-used.size,sc=Math.max(0,Math.round(100*(hit-extra*.5)/om.exp.length));statScore('oddmeter',sc);$('#omLast').textContent=sc+'%';$('#omMsg').textContent=`${sc}%: ${hit} of ${om.exp.length} accents on time${extra?`, ${extra} extra clap${extra>1?'s':''}`:''}.`;}
+$('#omQuiz').onclick=()=>{stop();const opts=[...$('#omMeter').options].map(o=>o.value),q=opts[Math.floor(Math.random()*opts.length)];om.q=q;const same=opts.filter(o=>o.split('+').map(Number).reduce((a,b)=>a+b,0)===q.split('+').map(Number).reduce((a,b)=>a+b,0));const choices=[...new Set([...same,...opts.slice(0,3)])].slice(0,5);$('#omAns').innerHTML=choices.map(o=>`<button class="btn" data-o="${o}">${o} (${o.split('+').map(Number).reduce((a,b)=>a+b,0)}/8)</button>`).join('');$('#omMsg').textContent='Which grouping is this?';A.init();sched(q.split('+').map(Number),A.ctx.currentTime+.1,3,false);};
+$('#omAns').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||!om.q)return;om.total++;const ok=b.dataset.o===om.q;stat('oddmeter',ok);if(ok)om.score++;b.classList.add(ok?'good':'bad');if(!ok)$('#omAns').querySelector(`[data-o="${om.q}"]`)?.classList.add('good');$('#omMsg').textContent=`${ok?'✓':'✗'} It was ${om.q}.`;$('#omScore').textContent=om.score+'/'+om.total;om.q=null;});
+$('#omPad').addEventListener('pointerdown',e=>{e.preventDefault();tap();});
+document.addEventListener('keydown',e=>{if(current!=='oddmeter'||e.key!==' '||e.repeat)return;const tag=(document.activeElement||{}).tagName;if(tag==='INPUT'||tag==='SELECT')return;e.preventDefault();e.stopImmediatePropagation();tap();},true);
+$('#omMeter').onchange=()=>{stop();boxes(-1);};boxes(-1);stoppers.push(stop);
+hooks.oddmeter={hide:stop,midi(m,v,on){if(on)tap();}};
+});
+

@@ -1,0 +1,23 @@
+// Produced by Jack Orville Rose Jr
+/* ================= 154 SWING FEEL TRAINER ================= */
+lazyTool('swing',()=>{
+const sw={q:null,score:0,total:0,taps:[],phase:'idle',timers:[],res:null};const CH=[[50,'Straight (50/50)'],[58,'Light swing (58/42)'],[67,'Triplet swing (67/33)'],[75,'Hard swing (75/25)']];
+const lbl=()=>{$('#swV').textContent=$('#swRatio').value+'%';};
+function pattern(r,t0,bars){const b=60/(+$('#swBpm').value||120),L=b*r/100;const mel=[67,69,71,72,74,72,71,69];for(let k=0;k<bars*4;k++){const t=t0+k*b;DRUMS.ride&&DRUMS.ride(t);if(k%2)DRUMS.hat(t);voice(36+[0,7,5,7][k%4],{inst:'bass',when:t,dur:b*.9,vel:.6});voice(mel[(2*k)%8],{inst:'epiano',when:t,dur:L*.9,vel:.4});voice(mel[(2*k+1)%8],{inst:'epiano',when:t+L,dur:(b-L)*.9,vel:.3});DRUMS.ride&&DRUMS.ride(t+L);}return t0+bars*4*b;}
+let playing=false,pt=null;$('#swPlay').onclick=()=>{if(playing){clearTimeout(pt);playing=false;$('#swPlay').textContent='▶ Play';$('#swPlay').classList.remove('on');return;}playing=true;$('#swPlay').textContent='■ Stop';$('#swPlay').classList.add('on');const loop=()=>{if(!playing)return;A.init();const e=pattern(+$('#swRatio').value,A.ctx.currentTime+.05,2);pt=setTimeout(loop,(e-A.ctx.currentTime)*1000-40);};loop();};
+function draw(){const cv=$('#swCan'),cx=cv.getContext('2d'),[w,h]=fitCanvas(cv,cx),r=+$('#swRatio').value/100;cx.fillStyle='#0b0b0b';cx.fillRect(0,0,w,h);const bw=(w-20)/4;for(let k=0;k<4;k++){const x=10+k*bw;cx.fillStyle='#333';cx.fillRect(x,10,1,h-20);cx.fillStyle='#ffb000';cx.fillRect(x+2,h/2-14,bw*r-4,28);cx.fillStyle='#3fd0c9';cx.fillRect(x+bw*r+2,h/2-10,bw*(1-r)-4,20);}
+ if(sw.res){cx.fillStyle='#fff';sw.res.forEach(v=>{const x=10+bw*v;cx.fillRect(x,h/2+20,2,14);});cx.font='12px Archivo,sans-serif';cx.fillText('White ticks: where your off-beats landed',10,h-6);}}
+$('#swRatio').addEventListener('input',()=>{lbl();draw();});
+$('#swQuiz').onclick=()=>{const c=CH[Math.floor(Math.random()*CH.length)];sw.q=c;$('#swAns').innerHTML=CH.map(([v,l])=>`<button class="btn" data-v="${v}">${l}</button>`).join('');$('#swMsg').textContent='How much swing do you hear?';A.init();pattern(c[0],A.ctx.currentTime+.05,2);};
+$('#swAns').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!sw.q)return;sw.total++;const ok=+b.dataset.v===sw.q[0];stat('swing',ok);if(ok)sw.score++;b.classList.add(ok?'good':'bad');if(!ok)$('#swAns').querySelector(`[data-v="${sw.q[0]}"]`).classList.add('good');$('#swMsg').textContent=`${ok?'✓':'✗'} ${sw.q[1]}.`;$('#swRatio').value=sw.q[0];lbl();draw();$('#swScore').textContent=sw.score+'/'+sw.total;sw.q=null;});
+$('#swTap').onclick=()=>{sw.timers.forEach(clearTimeout);sw.timers=[];A.init();const b=60/(+$('#swBpm').value||120),T=A.ctx.currentTime+.15,Y=T+4*b;for(let k=0;k<20;k++)toneHit(T+k*b,k%4?1300:1800,k%4?1300:1800,.03,k<4?.3:.15,'square');sw.T0=Y;sw.b=b;sw.taps=[];sw.phase='count';$('#swMsg').textContent='Count-in… then tap every eighth note with your swing feel.';
+ sw.timers.push(setTimeout(()=>{sw.phase='tap';$('#swMsg').textContent='Tap eighth notes: on the beat and on the “and”.';},(Y-.15-A.ctx.currentTime)*1000));sw.timers.push(setTimeout(evalS,(Y+16*b+.3-A.ctx.currentTime)*1000));};
+function tap(){A.init();toneHit(A.ctx.currentTime,900,850,.04,.25,'triangle');$('#swPad').classList.add('hit');setTimeout(()=>$('#swPad').classList.remove('hit'),80);if(sw.phase==='tap')sw.taps.push(A.ctx.currentTime);}
+function evalS(){sw.phase='idle';const b=sw.b,offs=[];sw.taps.forEach(t=>{const x=(t-sw.T0)/b,f=x-Math.floor(x);if(x<0)return;if(f>.35&&f<.9)offs.push(f);});if(offs.length<4){$('#swMsg').textContent='Not enough off-beat taps to measure. Tap on the beats and the “ands”.';return;}const m=offs.reduce((a,c)=>a+c,0)/offs.length,sd=Math.sqrt(offs.reduce((a,c)=>a+(c-m)**2,0)/offs.length);sw.res=offs;const pct=Math.round(m*100);statScore('swing',Math.max(0,100-sd*400));
+ $('#swMsg').textContent=`Your swing: about ${pct}/${100-pct} (${pct<54?'straight':pct<62?'light swing':pct<71?'triplet swing':'hard swing'}). Consistency: ${sd<.03?'very steady':sd<.06?'fairly steady':'varied quite a bit'}.`;$('#swRatio').value=Math.max(50,Math.min(75,pct));lbl();draw();}
+$('#swPad').addEventListener('pointerdown',e=>{e.preventDefault();tap();});
+document.addEventListener('keydown',e=>{if(current!=='swing'||e.key!==' '||e.repeat)return;const tag=(document.activeElement||{}).tagName;if(tag==='INPUT'||tag==='SELECT')return;e.preventDefault();e.stopImmediatePropagation();tap();},true);
+lbl();stoppers.push(()=>{if(playing)$('#swPlay').click();sw.timers.forEach(clearTimeout);sw.phase='idle';});
+hooks.swing={show:draw,hide(){if(playing)$('#swPlay').click();},midi(m,v,on){if(on)tap();}};
+});
+

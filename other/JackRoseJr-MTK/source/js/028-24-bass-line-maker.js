@@ -1,0 +1,40 @@
+// Produced by Jack Orville Rose Jr
+/* ================= 24 BASS LINE MAKER ================= */
+const BL_ROWS=[['Octave',c=>c.root+12],['7th',c=>c.root+c.sev],['5th',c=>c.root+c.fifth],['3rd',c=>c.root+c.third],['Root',c=>c.root],['Low 5th',c=>{const m=c.root+c.fifth-12;return m<24?m+12:m;}],['Approach',c=>{const m=c.next-1;return m<26?m+12:m;}]];
+const BL_PRESETS={'Root eighths':[[4,0],[4,2],[4,4],[4,6],[4,8],[4,10],[4,12],[4,14]],'Root and fifth':[[4,0],[2,4],[4,8],[2,12]],'Octave disco':[[4,0],[0,2],[4,4],[0,6],[4,8],[0,10],[4,12],[0,14]],'Walking':[[4,0],[3,4],[2,8],[6,12]],'Pop pulse':[[4,0],[4,3],[4,6],[4,8],[2,10],[4,12],[0,14]],'Funk':[[4,0],[0,3],[4,6],[4,7],[1,10],[2,12],[6,14]],'Reggae':[[4,2],[4,3],[2,6],[0,10],[2,12]],'Ballad':[[4,0],[2,8]]};
+[['Root quarters','4...4...4...4...'],['Root sixteenths','4444444444444444'],['Root, fifth, octave, fifth','4...2...0...2...'],['Arpeggio up (R 3 5 8)','4...3...2...0...'],['Arpeggio down (8 5 3 R)','0...2...3...4...'],['Arpeggio there and back','4.3.2.0.2.3.4.6.'],['Walking: R 5 8 approach','4...2...0...6...'],['Walking: R 8 5 approach','4...0...2...6...'],['Walking down: 8 5 3 approach','0...2...3...6...'],['Two-feel with low fifth','4.......5.......'],['Half notes','4.......4.......'],['Whole notes','4...............'],['Country boom-chick','4...5...4...5...'],['Polka','4.5.4.5.4.5.4.5.'],['Motown','4..4.24.4..3.2.6'],['Octave sixteenths','4040404040404040'],['Broken octaves','4.0.4.0.2.0.2.0.'],['Funk: octave pops','4..4..0.4.4..2.6'],['Funk: slap feel','4.0..40.4.0..2.0'],['Funk: sparse','4...4.0.4..4.6..'],['Reggae one drop','........4.2.4...'],['Reggae: steppers','4..2..4.4..2..3.'],['Dub','4.......4.4.2...'],['Ska walking 8ths','4.3.2.3.4.3.2.6.'],['Rock 8ths with fifth','4.4.4.4.2.2.2.2.'],['Gallop','4.444.444.444.44'],['Reverse gallop','444.444.444.444.'],['Punk (octave at the end)','4.4.4.4.4.4.0.0.'],['Boogie (R 3 5 7)','4...3...2...1...'],['Boogie 8ths up and down','4.3.2.1.0.1.2.3.'],['Blues turnaround walk','4...2...1...6...'],['Bossa nova','4.....2.2.....4.'],['Samba','4..25..24..25..2'],['Habanera','4..24.2.4..24.2.'],['Tresillo','4..2..4.4..2..4.'],['Tumbao (anticipated)','......4.....2...'],['Cumbia','4.....5.4.....5.'],['Afrobeat','4..4..2.....4.3.'],['House off-beats','..4...4...4...4.'],['House octave off-beats','..0...0...0...0.'],['Rolling 16ths','.444.444.444.444'],['Off-beat 8ths','.4.4.4.4.4.4.4.4'],['Electro','4..4..4...4.4...'],['Synth-pop 16ths','4440444044404440'],['Hip-hop','4......4..4.....'],['Trap 808','4.........4..4..'],['Drum and bass','4.........4.....'],['Dubstep half-time','4.......4..4....'],['Neo-soul','4.....4...2..3.6'],['R&B','4..4....2..2.6..'],['Gospel walk','4.3.2.6.4.3.2.6.'],['Jazz ballad with approach','4.......2.....6.'],['Pedal 16ths with fifths','4442444244424442'],['Arpeggio 16ths','4320432043204320'],['Arpeggio 16ths down','0234023402340234'],['Syncopated octave jumps','4..0..4.0..4..0.'],['Fifths and octaves','4.2.0.2.4.2.0.2.'],['Seventh arpeggio','4.3.2.1.4.3.2.1.'],['Seventh arpeggio down','1.2.3.4.1.2.3.4.'],['Chromatic pickups','4..64..64..64..6'],['Syncopated pop','4..4..4.2..2..2.'],['Pop 8ths with a fill','4.4.4.4.4.4.2.6.'],['Ballad arpeggio','4...2...0.......'],['Pedal fifth','5.4.5.4.5.4.5.4.'],['Slap octaves','4.0..04.4.0..04.'],['Video-game arpeggio','4202420242024202'],['Sparse (1 and 3&)','4.........2.....'],['Stabs on 1 and 2&','4.....4.........'],['Dembow','4..4..4.4..4..4.'],['New wave','4.4.0.4.4.4.0.4.'],['Fill up on beat 4','4.......4...4320'],['Fill down on beat 4','4.......4...0234'],['Climb to the next chord','4.......4.3.2.6.']].forEach(([n,p])=>{if(!BL_PRESETS[n])BL_PRESETS[n]=[...p].map((c,i)=>c==='.'?null:[+c,i]).filter(Boolean);});
+const bl={cells:store.get('bass',null),ch:[],els:[],ph:-1};
+if(!bl.cells||typeof bl.cells!=='object')bl.cells=Object.fromEntries(BL_PRESETS['Pop pulse'].map(([r,c])=>[c,r]));
+fillKeys('#blKey',0);$('#blInst').value='bass';
+$('#blPreset').innerHTML='<option value="">Choose…</option>'+Object.keys(BL_PRESETS).map(k=>`<option>${k}</option>`).join('');
+function blCalc(){const pc=+$('#blKey').value,mode=$('#blMode').value,dia=diatonic(pc,mode,4);let degs=parseRoman($('#blProg').value);if(!degs.length)degs=[0];
+ bl.ch=degs.map(d=>{const c=dia[d],r=28+mod12(c.midis[0]-4);return{sym:c.sym,rn:c.rn,midis:c.midis,root:r,third:c.midis[1]-c.midis[0],fifth:c.midis[2]-c.midis[0],sev:c.midis[3]-c.midis[0]};});
+ bl.ch.forEach((c,i)=>{c.next=bl.ch[(i+1)%bl.ch.length].root;});
+ $('#blBars').innerHTML=bl.ch.map((c,i)=>`<div class="chip" data-i="${i}"><b>${c.sym}</b><span>bar ${i+1}</span></div>`).join('');}
+function blBuild(){const g=$('#blGrid');g.innerHTML='';g.style.gridTemplateColumns='84px repeat(16,minmax(22px,1fr))';bl.els=[];
+ g.append(el('div'));for(let i=0;i<16;i++)g.append(el('div','stepn mono',i%4===0?String(i/4+1):'·'));
+ BL_ROWS.forEach(([name],r)=>{g.append(el('div','rl mono',`<span style="font-size:13px;color:${r===4?'var(--accent2)':'var(--muted)'}">${name}</span>`));bl.els[r]=[];
+  for(let c=0;c<16;c++){const cell=el('div','cell'+(Math.floor(c/4)%2?' alt':'')+(r===4?' rr':'')+(bl.cells[c]===r?' on':''));cell.style.minHeight='30px';
+   cell.addEventListener('pointerdown',e=>{e.preventDefault();if(bl.cells[c]===r)delete bl.cells[c];else{bl.cells[c]=r;A.init();const ch=bl.ch[0];voice(BL_ROWS[r][1](ch),{inst:$('#blInst').value,dur:.3,vel:.8});}blPaint();store.set('bass',bl.cells);});
+   g.append(cell);bl.els[r][c]=cell;}});bl.ph=-1;}
+function blPaint(){bl.els.forEach((row,r)=>row.forEach((c,ci)=>c.classList.toggle('on',bl.cells[ci]===r)));}
+const blStep=()=>60/Math.max(40,Math.min(200,+$('#blBpm').value||100))/4;
+const blStepS=s=>{const b=blStep(),w=(+$('#blSwing').value||0)/100/3;return s%2===0?b*(1+w):b*(1-w);};
+function blPlay(s,t,inst,step){const n=bl.ch.length;if(!n)return;const bar=Math.floor(s/16),c=bl.ch[bar%n],col=s%16;
+ if($('#blFill').checked&&col>=12&&(n>1?bar%n===n-1:bar%4===3)){const fit=m=>{while(m>52)m-=12;while(m<28)m+=12;return m;};const nx=c.next,F={12:fit(c.root+12),13:null,14:fit(nx+2),15:fit(nx+1)};if(col===12)F[13]=fit(c.root+c.fifth);const m=F[col];if(m!=null)voice(m,{inst,when:t,dur:step*.9,vel:.85});return;}
+ const r=bl.cells[col];if(r==null)return;
+ let nx=16;for(let k=col+1;k<16;k++)if(bl.cells[k]!=null){nx=k;break;}
+ voice(BL_ROWS[r][1](c),{inst,when:t,dur:$('#blStac').checked?step*.9:(nx-col)*step*.95,vel:.85});}
+const blClock=new Clock(blStepS,(s,t)=>{blPlay(s,t,$('#blInst').value,blStep());if($('#blDrums').checked)playDrumCol(s%16,t);
+ if($('#blPad').checked&&s%16===0&&bl.ch.length){const c=bl.ch[Math.floor(s/16)%bl.ch.length];c.midis.slice(0,3).forEach(m=>voice(m+12,{inst:'pad',when:t,dur:16*blStep()*.98,vel:.22}));}});
+blClock.onVisual=s=>{const col=s%16;bl.els.forEach(row=>{if(bl.ph>=0)row[bl.ph].classList.remove('ph');row[col].classList.add('ph');});bl.ph=col;if(col===0&&bl.ch.length){const i=Math.floor(s/16)%bl.ch.length;document.querySelectorAll('#blBars .chip').forEach((c,k)=>c.classList.toggle('on',k===i));}};
+blClock.onStop=()=>{bl.els.forEach(row=>{if(bl.ph>=0)row[bl.ph].classList.remove('ph');});bl.ph=-1;document.querySelectorAll('#blBars .chip').forEach(c=>c.classList.remove('on'));};
+const blToggle=bindPlay(blClock,$('#blPlay'),'▶ Play');
+$('#blPreset').onchange=e=>{const p=BL_PRESETS[e.target.value];if(!p)return;bl.cells=Object.fromEntries(p.map(([r,c])=>[c,r]));blPaint();store.set('bass',bl.cells);};
+$('#blSwing').addEventListener('input',e=>{$('#blSwingV').textContent=e.target.value+'%';});
+$('#blClear').onclick=()=>{bl.cells={};blPaint();store.set('bass',bl.cells);$('#blPreset').value='';};
+['#blKey','#blMode'].forEach(id=>$(id).addEventListener('change',blCalc));$('#blProg').addEventListener('input',blCalc);
+$('#blFromCP').onclick=()=>{if(!cs.prog.length){toast('The Chord Player progression is empty');return;}$('#blKey').value=$('#cKey').value;$('#blMode').value=$('#cMode').value;$('#blProg').value=cs.prog.map(d=>RN[d]).join(' ');blCalc();};
+blCalc();blBuild();
+hooks.bass={toggle:blToggle};
+

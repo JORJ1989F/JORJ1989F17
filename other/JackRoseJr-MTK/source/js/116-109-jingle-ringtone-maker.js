@@ -1,0 +1,29 @@
+// Produced by Jack Orville Rose Jr
+/* ================= 109 JINGLE & RINGTONE MAKER ================= */
+lazyTool('jingle',()=>{
+fillKeys('#jgKey',0);$('#jgInst').value=INSTR.bell?'bell':'piano';
+const SCALE={happy:[0,2,4,5,7,9,11],calm:[0,2,4,5,7,9,11],techy:[0,2,3,5,7,8,10],epic:[0,2,3,5,7,8,10],quirky:[0,2,4,6,7,9,10]};
+const PAT={logo:{happy:['1 3 5 8...','5 6 5 3 8...','1 5 3 4 5...'],calm:['5 3 2 1...','3 5 6 5...','1 2 3 5...'],techy:['1 1 5 4 8...','8 5 3 1 5...','1 3 5 7 8...'],epic:['1 5 8 7 8...','1, 5, 1 3 5...','5 4 3 5 1...'],quirky:['1 7, 1 5 8...','3 4 #4 5 8..','1 3 2 4 3 5..']},
+ notif:{happy:['5 8.','1 3 5.','3 5 8.'],calm:['8 5.','5 3.','3 2 1.'],techy:['1 5 8','8 8 5','5 1.'],epic:['1 5 8.','5 8.'],quirky:['5 #4 5','1 8 1']},
+ ring:{happy:['1 3 5 3 4 6 5 - 1 3 5 8 7 5 6 -','5 5 6 5 8 7 - - 5 5 6 5 9 8 - -'],calm:['3 - 5 - 6 5 3 - 2 - 3 - 1 - - -','5 3 2 3 5 6 5 - 3 2 1 2 3 - - -'],techy:['1 1 3 1 5 1 4 3 1 1 3 1 7, 1 - -','8 5 7 5 6 5 4 3 1 3 4 5 1 - - -'],epic:['1 - 5 - 4 3 2 - 3 - 7, - 1 - - -','1 5 8 7 6 5 4 5 1 5 8 9 10 - - -'],quirky:['1 3 #2 3 5 - 4 3 6 5 #4 5 8 - - -']}};
+{const SC=[['Major',[0,2,4,5,7,9,11]],['Lydian',[0,2,4,6,7,9,11]],['Mixolydian',[0,2,4,5,7,9,10]],['Dorian',[0,2,3,5,7,9,10]],['Minor',[0,2,3,5,7,8,10]],['Phrygian',[0,1,3,5,7,8,10]],['Harmonic minor',[0,2,3,5,7,8,11]],['Phrygian dominant',[0,1,4,5,7,8,10]],['Lydian dominant',[0,2,4,6,7,9,10]],['Double harmonic',[0,1,4,5,7,8,11]],['Melodic minor',[0,2,3,5,7,9,11]],['Harmonic major',[0,2,4,5,7,8,11]]],
+ PO=[['happy','Upbeat'],['calm','Gentle'],['techy','Techy'],['epic','Epic'],['quirky','Quirky']],orig={'Major|happy':1,'Major|calm':1,'Minor|techy':1,'Minor|epic':1,'Lydian dominant|quirky':1};
+ SC.forEach(([sn,sc])=>PO.forEach(([po,adj])=>{if(orig[sn+'|'+po])return;const id=(sn+po).replace(/\W/g,'').toLowerCase();SCALE[id]=sc;['logo','notif','ring'].forEach(t=>{PAT[t][id]=PAT[t][po];});$('#jgMood').insertAdjacentHTML('beforeend',`<option value="${id}">${adj} (${sn})</option>`);}));}
+
+function parse(){const toks=$('#jgNotes').value.trim().split(/\s+/).filter(Boolean),out=[];let t=0;const sc=SCALE[$('#jgMood').value];toks.forEach(tok=>{const holds=(tok.match(/\.+$/)||[''])[0].length;tok=tok.replace(/\.+$/,'');if(tok==='-'){t+=1+holds;return;}const m=/^([#b]?)(\d+)([,']*)$/.exec(tok);if(!m)return;const d=+m[2]-1,oct=Math.floor(d/7)+(m[3].split('').reduce((a,c)=>a+(c===','?-1:1),0)),acc=m[1]==='#'?1:m[1]==='b'?-1:0;out.push({t,d:1+holds,semi:sc[((d%7)+7)%7]+12*oct+acc,deg:((d%7)+7)%7});t+=1+holds;});return{notes:out,len:t};}
+function roll(){const{notes,len}=parse();const lo=Math.min(0,...notes.map(n=>n.semi)),hi=Math.max(12,...notes.map(n=>n.semi));$('#jgRoll').style.gridTemplateColumns=`repeat(${Math.max(1,len)},1fr)`;$('#jgRoll').innerHTML=notes.map(n=>`<i style="grid-column:${n.t+1}/span ${n.d};grid-row:${hi-n.semi+1}"></i>`).join('');$('#jgRoll').style.gridTemplateRows=`repeat(${hi-lo+1},6px)`;$('#jgInfo').textContent=`${notes.length} notes · ${(len*60/(+$('#jgBpm').value||120)/2).toFixed(1)} s`;}
+function sched(t0){const{notes,len}=parse(),k=+$('#jgKey').value,base=60+k-(k>6?12:0),st=60/(+$('#jgBpm').value||120)/2,inst=$('#jgInst').value||'piano',ring=$('#jgType').value==='ring',reps=1;let end=0;
+ notes.forEach((n,i)=>{const t=t0+n.t*st,last=i===notes.length-1;voice(base+n.semi,{inst,when:t,dur:n.d*st*(last&&!ring?2.2:.95),vel:.6});end=Math.max(end,t+n.d*st);});
+ if($('#jgChords').checked&&notes.length){const minor=SCALE[$('#jgMood').value][2]===3,tri=d=>{const sc=SCALE[$('#jgMood').value];return[0,2,4].map(x=>sc[(d+x)%7]+12*Math.floor((d+x)/7));};const seg=ring?8:len;for(let s=0;s<len;s+=seg){const first=notes.find(n=>n.t>=s);const deg=s===0?0:first&&[0,3,4].includes(first.deg)?first.deg:(s/8)%2?4:3;tri(deg).forEach(iv=>voice(base-12+iv,{inst:'pad',when:t0+s*st,dur:Math.min(seg,len-s)*st+(ring?0:.8),vel:.22}));}}
+ if($('#jgSparkle').checked&&notes.length){const L=notes[notes.length-1];[0,4,7,12].forEach((iv,i)=>voice(base+24+L.semi%12+iv,{inst:'bell',when:t0+L.t*st+.05+i*.06,dur:.5,vel:.12}));}
+ return Math.max(end,t0+len*st)+(ring?0:1.4)-t0;}
+let pT=null;$('#jgPlay').onclick=()=>{A.init();clearTimeout(pT);const ring=$('#jgType').value==='ring';let t=A.ctx.currentTime+.05;const d=sched(t);if(ring){sched(t+d);}};
+$('#jgGen').onclick=()=>{const P=PAT[$('#jgType').value][$('#jgMood').value];$('#jgNotes').value=P[Math.floor(Math.random()*P.length)].replace(/\b(\d)\b/g,m=>Math.random()<.15&&m!=='1'&&m!=='8'?String(Math.min(8,+m+(Math.random()<.5?1:-1))):m);if($('#jgType').value==='notif')$('#jgBpm').value=180;else if($('#jgType').value==='logo')$('#jgBpm').value=/calm/.test($('#jgMood').value)?100:130;else $('#jgBpm').value=/calm/.test($('#jgMood').value)?96:124;roll();$('#jgPlay').click();};
+$('#jgNotes').addEventListener('input',roll);['#jgMood','#jgType'].forEach(id=>$(id).addEventListener('change',()=>$('#jgGen').click()));
+async function render(){const ring=$('#jgType').value==='ring';let dur=0;const b=await renderOffline(30,()=>{let t=.05;const d0=sched(t);dur=d0;if(ring){for(let r=1;t+d0*(r+1)<28&&r<8;r++){sched(t+d0*r);dur=d0*(r+1);}}});const len=Math.min(b.length,Math.ceil((dur+.15)*b.sampleRate)),out=new AudioBuffer({length:len,sampleRate:b.sampleRate,numberOfChannels:b.numberOfChannels});for(let c=0;c<b.numberOfChannels;c++)out.copyToChannel(b.getChannelData(c).subarray(0,len),c);return out;}
+const nm=ext=>($('#jgName').value.trim()||'Jingle').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+ext;
+$('#jgWav').onclick=async()=>{const b=await render();saveFile(nm('.wav'),wavBlob(b));};$('#jgMp3').onclick=async()=>{const b=await render();try{saveFile(nm('.mp3'),await mp3Blob(b));}catch(e){toast('Couldn’t load the MP3 encoder; try WAV');}};
+$('#jgNotes').value='1 3 5 8...';roll();
+hooks.jingle={toggle:()=>$('#jgPlay').click()};
+});
+

@@ -1,0 +1,27 @@
+// Produced by Jack Orville Rose Jr
+/* ================= 79 MIDI IMPORT & EXPORT ================= */
+lazyTool('midi',()=>{
+const MD_P=[['drums','Drum Machine beat'],['seq','Melody Maker'],['chords','Chord Player progression'],['bass','Bass Line Maker'],['acid','Step Sequencer'],['looper','Looper']];
+$('#mdParts').innerHTML=MD_P.map(([k,n],i)=>`<label class="chk"><input type="checkbox" data-p="${k}"${i<3?' checked':''}> ${n}</label>`).join('');
+function mdTracks(bars){const T=[],steps=bars*16,q=.25,on=k=>document.querySelector(`#mdParts [data-p="${k}"]`).checked;
+ if(on('drums')){const n=[];for(let s=0;s<steps;s++)DM_ROWS.forEach(([id])=>{if(dm.pat[id][s%16]&&!dm.mute[id])n.push({t:s*q,d:q*.9,m:GM_OUT[id],v:.85});});T.push({name:'Drums',ch:9,notes:n});}
+ if(on('seq')){const n=[];for(let s=0;s<steps;s++)sq.rows.forEach((row,ri)=>{if(sq.cells.has(ri+','+(s%16)))n.push({t:s*q,d:q*.95,m:row.m,v:.75});});T.push({name:'Melody',ch:0,prog:80,notes:n});}
+ if(on('chords')&&cs.prog.length){const n=[],per=+$('#cBeats').value;for(let b=0,k=0;b<bars*4;b+=per,k++){const ch=cs.dia[cs.prog[k%cs.prog.length]];ch.midis.forEach(m=>n.push({t:b,d:per*.95,m,v:.6}));}T.push({name:'Chords',ch:1,prog:4,notes:n});}
+ if(on('bass')&&bl.ch.length){const n=[];for(let s=0;s<steps;s++){const c=bl.ch[Math.floor(s/16)%bl.ch.length],col=s%16,r=bl.cells[col];if(r==null)continue;let nx=16;for(let k=col+1;k<16;k++)if(bl.cells[k]!=null){nx=k;break;}n.push({t:s*q,d:$('#blStac').checked?q*.9:(nx-col)*q*.95,m:BL_ROWS[r][1](c),v:.85});}T.push({name:'Bass',ch:2,prog:33,notes:n});}
+ if(on('acid')){const n=[];for(let s=0;s<steps;s++){const st=ac.steps[s%16];if(!st.on)continue;n.push({t:s*q,d:st.s?q*1.4:q*.6,m:36+(+$('#acKey').value)+st.n+12*st.o,v:st.a?1:.7});}T.push({name:'Step Sequencer',ch:3,prog:38,notes:n});}
+ if(on('looper')){const L=lpBeats(),n=[],dn=[];for(let rep=0;rep*L<bars*4;rep++)lp.tr.forEach(tr=>{if(tr.mute)return;tr.ev.forEach(ev=>{const t=rep*L+ev.b;if(t>=bars*4)return;if(ev.dr)dn.push({t,d:.1,m:GM_OUT[ev.dr]||38,v:.8});else n.push({t,d:Math.max(.1,ev.d||.25),m:ev.m,v:tr.vol||.8});});});if(n.length)T.push({name:'Looper',ch:4,prog:0,notes:n});if(dn.length)T.push({name:'Looper drums',ch:9,notes:dn});}
+ return T.filter(t=>t.notes.length);}
+$('#mdSave').onclick=()=>{const bars=+$('#mdBars').value,T=mdTracks(bars);if(!T.length){$('#mdStat').textContent='Nothing to export: tick a part that has notes.';return;}const data=mkMidi(T,+$('#mdBpm').value||100);$('#mdStat').textContent=`${T.length} track${T.length>1?'s':''}, ${T.reduce((a,t)=>a+t.notes.length,0)} notes.`;saveFile('Music Toolkit.mid',new Blob([data],{type:'audio/midi'}));};
+const md={song:null,timers:[],h:[]};
+function mdStop(){md.timers.forEach(clearTimeout);md.timers=[];md.h.forEach(h=>h.stop());md.h=[];$('#mdPlay').textContent='▶ Play';$('#mdPlay').classList.remove('on');}
+$('#mdFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{md.song=parseMidi(await f.arrayBuffer());$('#mdDrop').textContent=`${f.name}: ${md.song.tracks.length} track${md.song.tracks.length===1?'':'s'}, ${Math.round(md.song.bpm)} BPM`;
+ $('#mdTracks').innerHTML=md.song.tracks.map((t,i)=>{const lo=Math.min(...t.notes.map(n=>n.m)),hi=Math.max(...t.notes.map(n=>n.m)),dr=t.notes.every(n=>n.ch===9);return`<label class="chk mdtr"><input type="checkbox" data-t="${i}" checked> <b>${esc(t.name)}</b> <span class="muted">${t.notes.length} notes · ${dr?'drums':noteName(lo)+'–'+noteName(hi)}</span></label>`;}).join('');
+ ['#mdPlay','#mdToSeq','#mdToDm'].forEach(id=>$(id).disabled=false);}catch(err){$('#mdDrop').textContent='That file isn’t a MIDI file I can read.';$('#mdTracks').innerHTML='';}};
+const mdSel=()=>md.song?md.song.tracks.filter((_,i)=>{const c=document.querySelector(`#mdTracks [data-t="${i}"]`);return!c||c.checked;}):[];
+$('#mdPlay').onclick=()=>{if(md.timers.length){mdStop();return;}if(!md.song)return;A.init();const t0=A.ctx.currentTime+.1;let end=0;mdSel().forEach(tr=>tr.notes.forEach(n=>{end=Math.max(end,n.t+n.d);if(n.t>180)return;if(n.ch===9){const id=GM_DRUM[n.m]||'snare';md.timers.push(setTimeout(()=>DRUMS[id](A.ctx.currentTime),n.t*1000));}else md.h.push(voice(n.m,{when:t0+n.t,dur:n.d,vel:.3+n.v*.5,inst:n.m<48?'bass':'piano'}));}));md.timers.push(setTimeout(mdStop,(Math.min(end,180)+.5)*1000));$('#mdPlay').textContent='■ Stop';$('#mdPlay').classList.add('on');};
+$('#mdToSeq').onclick=()=>{const ns=mdSel().flatMap(t=>t.notes.filter(n=>n.ch!==9&&n.beat<4));if(!ns.length){toast('No melody notes in the first bar');return;}sq.cells=new Set();ns.forEach(n=>{const col=Math.round(n.beat*4);if(col>15)return;let best=0,bd=1e9;sq.rows.forEach((r,i)=>{const d=Math.abs(r.m-n.m);if(d<bd){bd=d;best=i;}});sq.cells.add(best+','+col);});store.set('seq',[...sq.cells]);sqBuild();toast('Loaded the first bar into the Melody Maker (nearest scale notes)');};
+$('#mdToDm').onclick=()=>{const ns=mdSel().flatMap(t=>t.notes.filter(n=>n.ch===9&&n.beat<4));if(!ns.length){toast('No drum notes in the first bar');return;}const p=toPat({});ns.forEach(n=>{const id=GM_DRUM[n.m],row=DM_ROWS.some(([r])=>r===id)?id:{rim:'snare',tomHi:'tom',tomFl:'tom',ride:'hat',crash:'ohat'}[id];const col=Math.round(n.beat*4);if(row&&col<16)p[row][col]=true;});dm.pat=p;dmRender();store.set('drums',dm.pat);toast('Loaded the first bar of drums into the Drum Machine');};
+stoppers.push(mdStop);
+hooks.midi={hide:mdStop};
+});
+

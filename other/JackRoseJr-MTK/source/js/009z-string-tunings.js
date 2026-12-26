@@ -1,0 +1,40 @@
+// Produced by Jack Orville Rose Jr
+/* ================= string tunings (shared by the Tuner, Tab Editor and Fretboard Quiz) ================= */
+/* notes are MIDI numbers, lowest string first (re-entrant instruments list strings in playing order) */
+const GTR6=[
+ ['wdown','Whole step down (D G C F A D)',[38,43,48,53,57,62]],['w15down','1½ steps down (C♯ F♯ B E G♯ C♯)',[37,42,47,52,56,61]],['c_std','C standard (two steps down)',[36,41,46,51,55,60]],
+ ['dropcs','Drop C♯',[37,44,49,54,58,63]],['dropb','Drop B',[35,42,47,52,56,61]],['dropbb','Drop B♭',[34,41,46,51,55,60]],['dropa','Drop A',[33,40,45,50,54,59]],['dropg','Drop G (baritone)',[31,38,43,48,52,57]],
+ ['dbld','Double drop D (D A D G B D)',[38,45,50,55,59,62]],['opene','Open E',[40,47,52,56,59,64]],['opena','Open A',[40,45,52,57,61,64]],['openc','Open C',[36,43,48,55,60,64]],
+ ['openb','Open B',[35,42,47,54,59,63]],['openf','Open F',[41,45,48,53,60,65]],['opendm','Open D minor',[38,45,50,53,57,62]],['opengm','Open G minor',[38,43,50,55,58,62]],
+ ['openem','Open E minor',[40,47,52,55,59,64]],['openam','Open A minor',[40,45,52,57,60,64]],['opencm','Open C minor',[36,43,48,55,60,63]],['openbm','Open B minor',[35,42,47,54,59,62]],
+ ['openfsm','Open F♯ minor',[37,42,49,54,57,61]],['openc6','Open C6 (C A C G C E)',[36,45,48,55,60,64]],['openg6','Open G6 (D G D G B E)',[38,43,50,55,59,64]],['opend6','Open D6 (D A D F♯ B D)',[38,45,50,54,59,62]],
+ ['opengsus4','Open Gsus4 (D G D G C D)',[38,43,50,55,60,62]],['opencsus2','Open Csus2 (C G C G C D)',[36,43,48,55,60,62]],['opendsus2','Open Dsus2 (D A D E A D)',[38,45,50,52,57,62]],
+ ['gmodal','G modal (D G D G A D)',[38,43,50,55,57,62]],['opendmaj7','Open Dmaj7',[38,45,50,54,57,61]],['opengmaj7','Open Gmaj7',[38,43,50,54,59,62]],['opencmaj7','Open Cmaj7',[36,43,48,55,59,64]],
+ ['openfmaj7','Open Fmaj7 (C F C E A E)',[36,41,48,52,57,64]],['openamaj7','Open Amaj7',[40,45,52,56,61,64]],['openemaj7','Open Emaj7',[40,47,51,56,59,64]],['opene7','Open E7',[40,47,50,56,59,64]],
+ ['opena7','Open A7',[40,45,52,55,61,64]],['openg7','Open G7',[38,43,50,53,59,62]],['openc7','Open C7',[36,43,48,52,58,64]],['opend7','Open D7',[38,45,50,54,60,62]],
+ ['openem7','Open Em7',[40,47,50,55,59,64]],['openam7','Open Am7',[40,45,52,55,60,64]],['opendm7','Open Dm7',[38,45,48,53,57,62]],['opengm7','Open Gm7',[38,43,50,53,58,62]],
+ ['nashville','Nashville (high strung)',[52,57,62,67,59,64]],['fourths','All fourths (E A D G C F)',[40,45,50,55,60,65]],['fifths','All fifths (C G D A E B)',[36,43,50,57,64,71]],
+ ['maj3rds','Major thirds',[40,44,48,52,56,60]],['min3rds','Minor thirds',[40,43,46,49,52,55]],['nst','New standard (C G D A E G)',[36,43,50,57,64,67]],
+ ['barib','Baritone (B E A D F♯ B)',[35,40,45,50,54,59]],['baria','Baritone (A D G C E A)',[33,38,43,48,52,57]],['bass6','Bass VI (one octave down)',[28,33,38,43,47,52]],
+ ['cgdgbd','C G D G B D',[36,43,50,55,59,62]],['cgdfce','C G D F C E',[36,43,50,53,60,64]],['orkney','Orkney (C G D G C D)',[36,43,50,55,60,62]],
+ ['lute','Renaissance lute (E A D F♯ B E)',[40,45,50,54,59,64]],['dobro','Dobro open G (G B D G B D)',[43,47,50,55,59,62]],['wahine','Slack key: C Wahine (C G E G B E)',[36,43,52,55,59,64]],
+ ['maunaloa','Slack key: Mauna Loa C (C G C G A E)',[36,43,48,55,57,64]]];
+const TUN_MORE=[
+ ['Bass',[['bassdropd','Bass (drop D)',[26,33,38,43]],['basshalf','Bass (half step down)',[27,32,37,42]],['basswdown','Bass (whole step down)',[26,31,36,41]],['bassdropc','Bass (drop C)',[24,31,36,41]],
+  ['bassbead','Bass (B E A D)',[23,28,33,38]],['bass6s','Bass (6-string)',[23,28,33,38,43,48]],['basstenor','Bass (tenor: A D G C)',[33,38,43,48]],['bassfifths','Bass (fifths: C G D A)',[24,31,38,45]]]],
+ ['Guitars',[['gtr7','7-string guitar (B E A D G B E)',[35,40,45,50,55,59,64]],['gtr8','8-string guitar (F♯ B E A D G B E)',[30,35,40,45,50,55,59,64]],['gtr12','12-string guitar (octave strings)',[52,57,62,67,59,64]],
+  ['tenorgtr','Tenor guitar (C G D A)',[48,55,62,69]],['requinto','Requinto (A D G C E A)',[45,50,55,60,64,69]],['russian7','Russian 7-string (D G B D G B D)',[38,43,47,50,55,59,62]],
+  ['bajosexto','Bajo sexto (E A D G C F)',[40,45,50,55,60,65]],['lapc6','Lap steel (C6)',[48,52,55,57,60,64]],['pedale9','Pedal steel (E9)',[47,50,52,54,56,59,64,68,63,66]]]],
+ ['Ukuleles',[['ukelow','Ukulele (low G)',[55,60,64,69]],['ukeD','Ukulele (D tuning: A D F♯ B)',[69,62,66,71]],['ukeBb','Ukulele (B♭ tuning)',[65,58,62,67]],['ukebari','Baritone ukulele (D G B E)',[50,55,59,64]]]],
+ ['Banjos',[['banjog','Banjo, 5-string (open G)',[67,50,55,59,62]],['banjodc','Banjo (double C)',[67,48,55,60,62]],['banjodropc','Banjo (drop C)',[67,48,55,59,62]],['banjod','Banjo (open D)',[66,50,54,57,62]],
+  ['banjomodal','Banjo (G modal / sawmill)',[67,50,55,60,62]],['banjotenor','Tenor banjo (C G D A)',[48,55,62,69]],['banjoirish','Irish tenor banjo (G D A E)',[43,50,57,64]],['banjoplec','Plectrum banjo (C G B D)',[48,55,59,62]]]],
+ ['Mandolins',[['mandolin','Mandolin (G D A E)',[55,62,69,76]],['mandola','Mandola (C G D A)',[48,55,62,69]],['octmando','Octave mandolin (G D A E)',[43,50,57,64]],['mandocello','Mandocello (C G D A)',[36,43,50,57]]]],
+ ['Bowed strings',[['viola','Viola',[48,55,62,69]],['dbass','Double bass',[28,33,38,43]],['dbsolo','Double bass (solo tuning)',[30,35,40,45]],['fidaeae','Fiddle (cross-tuned A E A E)',[57,64,69,76]],
+  ['fidaeac','Fiddle (A E A C♯)',[57,64,69,73]],['fiddad','Fiddle (D D A D)',[50,62,69,74]],['gamba','Bass viol / viola da gamba',[38,43,48,52,57,62]],['erhu','Erhu (D A)',[62,69]]]],
+ ['World strings',[['bouzirish','Irish bouzouki (G D A D)',[43,50,57,62]],['bouzgreek','Greek bouzouki (C F A D)',[48,53,57,62]],['balalaika','Balalaika (E E A)',[64,64,69]],['charango','Charango (G C E A E)',[67,72,76,69,76]],
+  ['cavaquinho','Cavaquinho (D G B D)',[62,67,71,74]],['cuatro','Cuatro venezolano (A D F♯ B)',[57,62,66,59]],['oudarab','Oud, Arabic (C F A D G C)',[36,41,45,50,55,60]],['oudturk','Oud, Turkish (A B E A D G)',[45,47,52,57,62,67]],
+  ['pipa','Pipa (A D E A)',[45,50,52,57]],['shamhon','Shamisen (honchōshi)',[48,53,60]],['shamni','Shamisen (ni-agari)',[48,55,60]],['shamsan','Shamisen (san-sagari)',[48,53,58]],
+  ['koto','Koto (hira-jōshi, 13 strings)',[50,43,45,46,50,51,55,57,58,62,63,67,69]],['guzheng','Guzheng (D pentatonic, middle octave)',[62,64,66,69,71,74]],['dulcdad','Mountain dulcimer (D A D)',[50,57,62]],['dulcdaa','Mountain dulcimer (D A A)',[50,57,57]],
+  ['lyre','Lyre (C major, 7 strings)',[60,62,64,65,67,69,71]]]],
+ ['Tuned percussion and reference pitches',[['timpani','Timpani (D F A D)',[38,41,45,50]],['kalimba17','Kalimba, 17 keys (C)',[60,62,64,65,67,69,71,72,74,76,77,79,81,83,84,86,88]],['handpand','Handpan (D Kurd)',[50,57,58,60,62,64,65,67,69]],
+  ['tonguec','Steel tongue drum (C major)',[60,62,64,65,67,69,71,72]],['concerta','Concert A (orchestra)',[69]],['concertbb','Concert B♭ (band)',[58,70]],['concertf','Concert F',[65]],['concerteb','Concert E♭',[63]],['concertc','Middle C',[60]]]]];
