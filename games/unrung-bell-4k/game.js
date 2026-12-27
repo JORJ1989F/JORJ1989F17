@@ -52,7 +52,7 @@ const Snd={ac:null,mus:.6,sfx:.8,song:null,step:0,next:0,mute:false,
     s.connect(f);f.connect(g);g.connect(out||this.sg);s.start(t,Math.random()*.5);s.stop(t+d+.02)},
   bell(f,t,v=.3,d=2.2,out){this.tone(f,t,d,v,'sine',out);this.tone(f*2.01,t,d*.6,v*.45,'sine',out);this.tone(f*2.76,t,d*.35,v*.3,'sine',out);this.tone(f*5.4,t,.12,v*.2,'sine',out)},
   pluck(f,t,v,out){this.tone(f,t,.42,v,'triangle',out);this.tone(f*2,t,.18,v*.3,'square',out)},
-  fx(n,p=1){ if(!this.ac||G.headless)return;const t=this.ac.currentTime,s=this;
+  fx(n,p=1){window.Rumble&&Rumble.sfx(n); if(!this.ac||G.headless)return;const t=this.ac.currentTime,s=this;
     ({swing(){s.noise(t,.12,.25,1800*p)},hit(){s.noise(t,.09,.5,900);s.tone(180,t,.1,.4,'square',0,70)},
       clang(){s.bell(900*p,t,.16,.35);s.noise(t,.05,.3,4000)},hurt(){s.tone(300,t,.22,.4,'sawtooth',0,90)},
       die(){s.noise(t,.25,.4,600);s.tone(420,t,.28,.25,'triangle',0,60)},coin(){s.bell(1320*p,t,.12,.25);s.bell(1760*p,t+.06,.12,.3)},
